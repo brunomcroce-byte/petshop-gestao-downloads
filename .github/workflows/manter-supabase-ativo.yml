@@ -1,0 +1,19 @@
+name: Manter Supabase ativo
+
+on:
+  schedule:
+    - cron: "0 12 * * *" # 09:00 America/Sao_Paulo
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consulta rápida ao Supabase
+        env:
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          curl -sS -o /dev/null -w "HTTP %{http_code}\n" \
+            "https://pofepfogjulrmlcqjnyp.supabase.co/rest/v1/" \
+            -H "apikey: ${SUPABASE_ANON_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_ANON_KEY}"
