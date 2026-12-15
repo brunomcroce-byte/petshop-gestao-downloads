@@ -11,9 +11,17 @@ jobs:
     steps:
       - name: Consulta rápida ao Supabase
         env:
+          SUPABASE_URL: https://pofepfogjulrmlcqjnyp.supabase.co
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
-          curl -sS -o /dev/null -w "HTTP %{http_code}\n" \
-            "https://pofepfogjulrmlcqjnyp.supabase.co/rest/v1/" \
+          # Confere se a chave é aceita (não consulta o banco)
+          auth=$(curl -sS -o /dev/null -w "%{http_code}" "$SUPABASE_URL/auth/v1/settings" \
+            -H "apikey: ${SUPABASE_ANON_KEY}")
+          echo "Chave (auth/settings): HTTP $auth"
+          # Lista os buckets do Storage: faz uma consulta real ao banco Postgres
+          code=$(curl -sS -o /dev/null -w "%{http_code}" "$SUPABASE_URL/storage/v1/bucket" \
             -H "apikey: ${SUPABASE_ANON_KEY}" \
-            -H "Authorization: Bearer ${SUPABASE_ANON_KEY}"
+            -H "Authorization: Bearer ${SUPABASE_ANON_KEY}")
+          echo "Consulta ao banco (storage/bucket): HTTP $code"
+          # Falha a execução se a consulta não der certo, para o GitHub avisar por e-mail
+          test "$code" = "200"
